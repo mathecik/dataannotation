@@ -1,4 +1,20 @@
-Design an algorithm that takes as input two BSTs and merges them to form a balanced BST. For any node, you can update its left and right subtree fields, but cannot change its key. The solution is expected to have O(n) or better time complexity and O(h) space complexity. For the implementation, write the code for the method merge (Node A, Node B) in Java 25. An example and Node class definition are given below. Any balanced BST containing all keys is accepted.
+
+A customer's orders are kept in separate BST indexes, because one set was migrated from a legacy system. Now they need to be combined into one balanced index per customer, so that lookups by order ID stay fast.
+Add a merge method that combines two OrderIndex instances into one balanced index. An example is given below. 
+For the implementation, write the code in Java 25. 
+Any balanced BST containing all keys is accepted. 
+
+Signature: public static OrderIndex merge(OrderIndex a, OrderIndex b). It returns a new OrderIndex whose root is the relinked node structure, created with the OrderIndex(Node root) constructor. Add it to OrderIndex in app/src/main/java/org/bst/OrderIndex.java
+
+* The result must reuse the existing Node objects. No new nodes may be created.
+* It must work for two indexes of 100,000 orders each, including degenerate (linked-list shaped) ones, without a StackOverflowError.
+* balanced: at every node, the heights of the left and right subtrees differ by at most 1
+* duplicates: an order ID present in both indexes appears only once in the result
+* empty input: if one index is empty, the result contains the other's orders; if both are empty, the result is empty.
+* After the merge, a and b are empty (root() returns null).
+
+
+
 
 
 Example:
@@ -20,13 +36,3 @@ One valid Output:
 			          /               /
 			         2               19
 
-class Node {
-	
-	final int key;
-	Node left;
-	Node right;
-        
-	Node(int key){
-		this.key = key;
-	}
-}
