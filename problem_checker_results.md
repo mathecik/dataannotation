@@ -1,27 +1,29 @@
 # Problem Checker Results
 
-## 1. Realistic and representative — **Has an issue**
-The problem is a textbook algorithm exercise ("design an algorithm…"), not a task an engineer would request while working on a repo. It is written like an interview or homework question. Nothing in it ties it to a real project, product, or maintenance need.
-- **Suggestion:** Put the task inside a real codebase. For example, a tree or collections library that needs a `merge` utility for its existing BST type. Give it a reason to exist, such as combining two indexes.
+## 1. Realistic and representative — PASS
+Merging two BST indexes (one from a legacy migration) into a single balanced index is a realistic task. The constraints (reuse nodes, no stack overflow at 100k degenerate nodes, dedup, emptying inputs) are reasonable engineering requirements, not arbitrary ones. The `merge` feature does not already exist in `OrderIndex`.
 
-## 2. Requires codebase engagement — **Has an issue**
-The workspace has no codebase. It contains only `problem.txt`, `LICENSE`, and opencode config. The `Node` class is given inline, so the whole solution can be written in isolation. The agent has no existing code to explore, understand, or modify.
-- **Suggestion:** Provide a repository with the existing `Node` class and surrounding code, such as tree utilities, existing traversal helpers, and a build setup. The agent should then have to find the right place to add `merge` and fit it in with existing APIs.
+## 2. Requires codebase engagement — PASS
+The agent must add `merge` to the existing `app/src/main/java/org/bst/OrderIndex.java`, work with the package-private `Node` fields (`key`, `left`, `right`), use the existing `OrderIndex(Node root)` constructor, and clear the private `root` field of the inputs. This needs understanding of the existing classes.
 
-## 3. Programmatically testable requirements — **Has an issue**
-- The output being a balanced BST that contains all keys can be tested. So can the rule that keys are unchanged (`final` already enforces it).
-- **O(h) space** cannot be checked reliably by a program. Neither can **O(n) or better time**, beyond rough timing heuristics. Recursion depth or allocations might be measured with some effort, but the statement gives no observable criterion. For example, it doesn't say whether creating new `Node` objects is forbidden, which is what "reuse nodes" would imply.
-- **Suggestion:** Turn the complexity limits into observable behavior. For example, require that no new `Node` objects are created and that the returned tree is made of the original node instances (testable by identity). Also say what input sizes must finish within a time limit without a `StackOverflowError`. Otherwise, drop the requirements that can't be tested.
+## 3. Programmatically testable requirements — PASS
+Every requirement can be checked programmatically:
+- Signature/location: compile against `OrderIndex.merge(OrderIndex, OrderIndex)`.
+- Node reuse: identity checks (every node in the result is one of the original `Node` objects; node count matches the deduplicated key count).
+- 100,000-node degenerate inputs: build linked-list-shaped trees and assert no `StackOverflowError`.
+- Balance: check height difference ≤ 1 at every node.
+- Duplicates: `inOrderKeys()` has no repeats and equals the sorted union.
+- Empty inputs: check the result for one or both empty.
+- Inputs emptied: `a.root()` and `b.root()` are `null`.
+- "Java 25" matches the existing Gradle toolchain (`JavaLanguageVersion.of(25)`), so it adds no extra requirement.
 
-## 4. Self-contained — **Has an issue**
-Several details are left out, so the agent has to guess:
-- **Method signature:** the return type isn't stated (presumably `Node`). It's unclear whether the method is `static`, which class it belongs to, and which file or package it goes in. Tests can't call the method without these.
-- **Definition of "balanced":** it could mean height-balanced (subtree heights differ by at most 1 at every node), minimal height, or something else.
-- **Duplicate keys:** it doesn't say what happens if a key appears in both trees, or more than once in one tree (keep both, or deduplicate?).
-- **Null or empty inputs:** it doesn't say how `merge(null, B)`, `merge(A, null)`, or `merge(null, null)` should behave.
-- **Meaning of "h":** it's unclear whether h is the height of A, B, the larger of the two, or the output tree.
-- **Build and run setup:** "Java 25" is named, but there is no project, build file, or test harness.
-- **Suggestion:** State the exact signature, for example `public static Node merge(Node a, Node b)` in class `X` in file `Y`. Define "balanced" precisely, and say how duplicates and null inputs are handled. Define h, and provide the project or build setup.
+## 4. Self-contained — PASS
+The statement and the codebase give enough information: exact signature, file location, constructor to use, a precise definition of "balanced", duplicate handling, empty-input handling, and the post-merge state of the inputs. The example output is a valid height-balanced BST over the union of keys, and "any balanced BST containing all keys is accepted" removes ambiguity about tree shape.
 
-## Summary
-The problem fails all four guidelines. Please review the feedback above and, if you think it's valid, revise the problem statement to address it. The main gap is that there is no codebase. Missing specification details, like the signature, the definition of balanced, duplicates, and nulls, come next.
+Optional notes (not guideline failures). The tests should be written so they don't depend on behavior the statement leaves open:
+- When an ID is in both indexes, the statement doesn't say which index's `Node` is kept. Tests should accept either one.
+- `merge(x, x)` (same instance) and `null` arguments aren't specified. Tests shouldn't check these cases.
+- The example's ASCII art uses mixed tabs and spaces, so it may render out of alignment (e.g., where `3` sits under `7` in Input BST 2). Using only spaces would make it easier to read.
+
+## Conclusion
+The problem passes all four guidelines. You can proceed.
