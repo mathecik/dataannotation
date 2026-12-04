@@ -14,6 +14,10 @@ Signature: public static OrderIndex merge(OrderIndex a, OrderIndex b). It return
 * Node has a size field (number of nodes in its subtree), which size() and kthOrder() rely on. The input size values can be assumed correct. After the merge, every node's size must be correct, and kthOrder must work on the result.
 * If a or b is not a valid BST (in-order keys not strictly increasing), merge throws IllegalArgumentException and leaves both indexes completely unchanged (same roots, same links, same size values).
 * After a successful merge, a and b are empty (root() returns null).
+* Duplicates: if an order ID exists in both indexes, the node from a is kept and the node from b is not part of the result.
+* Same index twice: merge(x, x) returns an index with x's orders (each once), and x is empty afterwards.
+* Null arguments: if a or b is null, merge throws NullPointerException.
+
 
 
 
