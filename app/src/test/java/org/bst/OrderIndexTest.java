@@ -26,4 +26,17 @@ class OrderIndexTest {
         index.insert(7);
         assertEquals(1, index.size());
     }
+    @Test
+    void kthOrderUsesSubtreeSizes() {
+        OrderIndex index = new OrderIndex();
+        for (int id : new int[] {17, 5, 23, 2, 11}) {
+            index.insert(id);
+        }
+        assertEquals(5, index.root().size);
+        assertEquals(2, index.kthOrder(1));
+        assertEquals(11, index.kthOrder(3));
+        assertEquals(23, index.kthOrder(5));
+        assertThrows(IllegalArgumentException.class, () -> index.kthOrder(0));
+        assertThrows(IllegalArgumentException.class, () -> index.kthOrder(6));
+    }
 }

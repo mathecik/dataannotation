@@ -22,26 +22,28 @@ public class OrderIndex {
 
     /** Inserts an order ID. Duplicate IDs are ignored. */
     public void insert(int orderId) {
+        if (contains(orderId)) {
+            return;
+        }
         if (root == null) {
             root = new Node(orderId);
             return;
         }
         Node current = root;
         while (true) {
+            current.size++;
             if (orderId < current.key) {
                 if (current.left == null) {
                     current.left = new Node(orderId);
                     return;
                 }
                 current = current.left;
-            } else if (orderId > current.key) {
+            } else {
                 if (current.right == null) {
                     current.right = new Node(orderId);
                     return;
                 }
                 current = current.right;
-            } else {
-                return;
             }
         }
     }
@@ -55,6 +57,25 @@ public class OrderIndex {
             current = orderId < current.key ? current.left : current.right;
         }
         return false;
+    }
+
+    /** Returns the k-th smallest order ID (1-based). */
+    public int kthOrder(int k) {
+        if (k < 1 || k > size()) {
+            throw new IllegalArgumentException("k out of range: " + k);
+        }
+        Node current = root;
+        while (true) {
+            int leftSize = current.left == null ? 0 : current.left.size;
+            if (k <= leftSize) {
+                current = current.left;
+            } else if (k == leftSize + 1) {
+                return current.key;
+            } else {
+                k -= leftSize + 1;
+                current = current.right;
+            }
+        }
     }
 
     /** Returns all order IDs in ascending order. */
@@ -75,7 +96,7 @@ public class OrderIndex {
     }
 
     public int size() {
-        return inOrderKeys().size();
+        return root == null ? 0 : root.size;
     }
 
     /** Number of levels; an empty index has height 0. */
